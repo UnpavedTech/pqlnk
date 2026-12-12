@@ -1,0 +1,31 @@
+[package]
+name = "pqlnk-core"
+description = "pqlnk protocol core: post-quantum identities, pairing handshake and message ratchet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+x-wing.workspace = true
+ml-dsa.workspace = true
+ed25519-dalek.workspace = true
+chacha20poly1305.workspace = true
+hkdf.workspace = true
+hmac.workspace = true
+sha2.workspace = true
+zeroize.workspace = true
+rand_core.workspace = true
+getrandom.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+base64.workspace = true
+data-encoding.workspace = true
+thiserror.workspace = true
+
+[features]
+# Exposes deterministic SeededEntropy. Never enable in shipped clients.
+test-vectors = []
+
+[dev-dependencies]
+pqlnk-core = { path = ".", features = ["test-vectors"] }

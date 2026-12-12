@@ -1,0 +1,85 @@
+# Tag vX.Y.Z -> test, build the CLI for Linux (static musl) and macOS, publish a GitHub release with .sha256 files
+# and build provenance (`gh attestation verify <file> -R UnpavedTech/pqlnk`).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl,aarch64-unknown-linux-musl
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: musl
+      - name: Install zig and cargo-zigbuild
+        run: pip install ziglang cargo-zigbuild
+      - name: Build
+        run: |
+          cargo zigbuild --release --locked -p pqlnk-cli \
+            --target x86_64-unknown-linux-musl --target aarch64-unknown-linux-musl
+          mkdir -p dist
+          cp target/x86_64-unknown-linux-musl/release/pqlnk dist/pqlnk-linux-x86_64
+          cp target/aarch64-unknown-linux-musl/release/pqlnk dist/pqlnk-linux-aarch64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: |
+          cargo build --release --locked -p pqlnk-cli --target aarch64-apple-darwin --target x86_64-apple-darwin
+          mkdir -p dist
+          cp target/aarch64-apple-darwin/release/pqlnk dist/pqlnk-macos-aarch64
+          cp target/x86_64-apple-darwin/release/pqlnk dist/pqlnk-macos-x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/
+
+  release:
+    needs: [test, linux, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Checksums
+        run: |
+          cd artifacts
+          chmod 755 pqlnk-*
+          for f in pqlnk-*; do sha256sum "$f" > "$f.sha256"; done
+          ls -l
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: artifacts/pqlnk-*
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" artifacts/* -R "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" \
+            --generate-notes --verify-tag

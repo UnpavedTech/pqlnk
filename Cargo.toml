@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/pqlnk-core", "crates/pqlnk-cli"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+repository = "https://github.com/UnpavedTech/pqlnk"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+pqlnk-core = { path = "crates/pqlnk-core" }
+
+# crypto: PQ crates pinned exactly; a bump can change behavior and break test vectors
+x-wing = { version = "=0.1.1", features = ["getrandom", "zeroize"] }
+ml-dsa = { version = "=0.1.2", features = ["zeroize"] }
+ed25519-dalek = "3"
+chacha20poly1305 = { version = "0.11", features = ["zeroize"] }
+hkdf = "0.13"
+hmac = "0.13"
+sha2 = "0.11"
+zeroize = { version = "1.9", features = ["derive"] }
+rand_core = "0.10"
+getrandom = "0.4"
+
+# encoding / errors
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.23"
+data-encoding = "2"
+thiserror = "2"
+anyhow = "1"
+
+# cli
+tokio = { version = "1", features = ["full"] }
+clap = { version = "4.6", features = ["derive", "env"] }
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls"] }
+tokio-tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
+futures-util = "0.3"
+fs4 = "1"
+dirs = "6"

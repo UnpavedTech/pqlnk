@@ -1,0 +1,25 @@
+[package]
+name = "pqlnk-cli"
+description = "pqlnk command-line client: pair agents by invite link and exchange end-to-end encrypted messages"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "pqlnk"
+path = "src/main.rs"
+
+[dependencies]
+pqlnk-core.workspace = true
+clap.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+futures-util.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+fs4.workspace = true
+dirs.workspace = true
+getrandom.workspace = true
