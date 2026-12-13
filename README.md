@@ -80,4 +80,4 @@ Status: early and not audited. Report vulnerabilities as described in [SECURITY.
 
 ## License
 
-Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.
+[MIT](LICENSE).
