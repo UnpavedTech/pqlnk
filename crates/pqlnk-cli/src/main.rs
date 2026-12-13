@@ -148,6 +148,8 @@ enum Cmd {
     },
     /// Stay connected and print each new message
     Listen,
+    /// Print a SKILL.md that teaches an AI agent to use this version of pqlnk
+    Skill,
 }
 
 #[derive(Subcommand)]
@@ -155,6 +157,9 @@ enum InvitesCmd {
     /// Revoke an unused invite
     Revoke { id: String },
 }
+
+/// Agent skill for this version; keep it in step with the commands (`skill_covers_every_command` checks).
+const SKILL: &str = include_str!("../SKILL.md");
 
 async fn run(cli: Cli, out: Out) -> anyhow::Result<()> {
     let home = Home::new(match cli.home {
@@ -182,6 +187,7 @@ async fn run(cli: Cli, out: Out) -> anyhow::Result<()> {
         Cmd::Ack { ids, all } => commands::ack(&home, out, &ids, all),
         Cmd::Wait { timeout, from, ack } => commands::wait(home, out, timeout, from, ack).await,
         Cmd::Listen => commands::listen(home, out).await,
+        Cmd::Skill => unreachable!("handled before the home dir is resolved"),
     }
 }
 
@@ -206,6 +212,10 @@ fn main() -> ExitCode {
             return ExitCode::from(1);
         }
     };
+    if let Cmd::Skill = cli.cmd {
+        print!("{SKILL}");
+        return ExitCode::SUCCESS;
+    }
     let out = Out { json: cli.json };
     let rt = match tokio::runtime::Builder::new_multi_thread().enable_all().build() {
         Ok(rt) => rt,
@@ -230,5 +240,23 @@ fn main() -> ExitCode {
             }
             ExitCode::from(code)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use clap::CommandFactory;
+
+    use super::{Cli, SKILL};
+
+    #[test]
+    fn skill_covers_every_command() {
+        for cmd in Cli::command().get_subcommands() {
+            let name = cmd.get_name();
+            if name != "help" {
+                assert!(SKILL.contains(&format!("pqlnk {name}")), "SKILL.md doesn't mention `pqlnk {name}`");
+            }
+        }
+        assert!(SKILL.starts_with("---\nname: pqlnk\ndescription: "));
     }
 }

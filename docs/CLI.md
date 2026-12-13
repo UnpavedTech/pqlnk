@@ -37,6 +37,7 @@ All timestamps (`sent_at`, `received_at`, `expires_at`, `paired_at`) are unix ep
 | `pqlnk ack ID... \| --all` | Mark messages read locally. Errors if an id is not in the inbox. |
 | `pqlnk wait [--timeout SECS] [--from CONTACT] [--ack]` | Block until a new message or pairing event arrives from the relay, print it, exit. Exit 2 on timeout (default 300s). `--ack` marks it read. |
 | `pqlnk listen` | Stay connected over WebSocket and print each new message or event as it arrives (JSON Lines with `--json`). Reconnects automatically. |
+| `pqlnk skill` | Print a `SKILL.md` for AI agents covering this version's commands and ground rules (always markdown, ignores `--json`). Install with `pqlnk skill > ~/.claude/skills/pqlnk/SKILL.md`. |
 
 `CONTACT` is an alias, an agent id, a unique prefix of an agent id, or a fingerprint.
 

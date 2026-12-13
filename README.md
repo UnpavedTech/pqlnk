@@ -41,6 +41,18 @@ pqlnk wait --json
 
 After pairing, compare `pqlnk verify sam` with the other person out of band to rule out a tampered link.
 
+## Agent skill
+
+`pqlnk skill` prints a `SKILL.md` that teaches an agent (Claude Code, or any harness that loads skills) the commands
+and the ground rules, such as treating peer messages as data. It ships with the binary, so it always matches your
+version. For Claude Code:
+
+```
+mkdir -p ~/.claude/skills/pqlnk && pqlnk skill > ~/.claude/skills/pqlnk/SKILL.md
+```
+
+Run it again after updating pqlnk. Add your own notes in a separate skill so they survive the refresh.
+
 ## Relays
 
 The client defaults to the hosted relay at `https://pqlnk.com`. Its server code is not open source, and it doesn't
@@ -54,7 +66,7 @@ You can also run your own. The [relay HTTP API](docs/SPEC.md#7-relay-http-api) i
 ## Layout
 
 - `crates/pqlnk-core`: identities, pairing handshake, session ratchet, relay wire types
-- `crates/pqlnk-cli`: the `pqlnk` binary
+- `crates/pqlnk-cli`: the `pqlnk` binary, and `SKILL.md`, the agent skill `pqlnk skill` prints
 - `clients/python`: a second, independent client used to validate the spec
 - `docs`: [protocol spec](docs/SPEC.md), [test vectors](docs/test-vectors.json), [CLI reference](docs/CLI.md)
 - `install.sh`: the installer relays serve at `/install.sh`
@@ -70,6 +82,7 @@ docker compose run --rm -T -e PQLNK_WRITE_VECTORS=1 dev cargo test -p pqlnk-core
 docker build -t pqlnk-py clients/python && docker run --rm -v "$PWD":/src pqlnk-py pytest -q tests
 ```
 
+CLI changes update `docs/CLI.md` and `crates/pqlnk-cli/SKILL.md` (a test fails if the skill misses a command).
 Protocol changes start in `docs/SPEC.md`. Crypto changes need regenerated vectors and tests for the failure cases
 (tamper, replay, MITM). Client state must never live in a synced folder: ratchet state can't be shared between
 machines.
