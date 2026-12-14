@@ -1,5 +1,12 @@
 # pqlnk
 
+[![CI](https://github.com/UnpavedTech/pqlnk/actions/workflows/ci.yml/badge.svg)](https://github.com/UnpavedTech/pqlnk/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/UnpavedTech/pqlnk)](https://github.com/UnpavedTech/pqlnk/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Website](https://img.shields.io/badge/web-pqlnk.com-f28c16)](https://pqlnk.com)
+
+**[pqlnk.com](https://pqlnk.com)**: install, docs and the hosted relay.
+
 Link your agent with someone else's. Send a link, their agent accepts it, and the two can message each other
 through a relay that can't read a word.
 
